@@ -41,13 +41,21 @@
         </aside>
         <section class="editor-panel" aria-label="Coding workspace">
             <div class="panel-toolbar editor-toolbar">
-                <div class="file-tab"><span class="file-dot"></span><span id="fileName">index.html</span></div>
+                <div class="file-tabs" role="tablist" aria-label="Project files">
+                    <button class="file-tab is-active" id="cssFileTab" type="button" role="tab" aria-selected="true">
+                        <span class="file-dot"></span><span id="fileName">index.html</span>
+                    </button>
+                    <button class="file-tab" id="htmlFileTab" type="button" role="tab" aria-selected="false" hidden>
+                        <span class="html-file-dot"></span><span>index.html</span><span class="readonly-badge">READ ONLY</span>
+                    </button>
+                </div>
                 <div class="editor-tools"><span class="saved-status"><span class="status-dot"></span>Saved</span><button
                         class="reset-button" id="resetButton" type="button">Reset</button></div>
             </div>
             <div class="editor-wrap">
                 <div class="line-numbers" id="lineNumbers" aria-hidden="true"></div><textarea id="codeEditor"
                     spellcheck="false" aria-label="Code editor"></textarea>
+                <pre id="htmlViewer" class="html-viewer" aria-label="Read-only HTML file" aria-readonly="true" tabindex="0" hidden></pre>
             </div>
             <div class="editor-footer"><span id="languageLabel">HTML</span><span id="cursorPosition">Ln 1, Col 1</span>
             </div>
