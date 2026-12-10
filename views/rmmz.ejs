@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#061126">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/pa.css">
+    <link rel="stylesheet" href="/css/rmmz.css">
+    <title>RMMZ Dashboard | Novaris</title>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+
+<body class="dashboard-page">
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="Novaris home">
+            <img class="brand-mark" src="/img/logo.png" alt="">
+            <span>Nova<span class="brand-accent">ris</span></span>
+        </a>
+        <div class="course-context">
+            <span class="context-label">Workspace</span>
+            <strong>RMMZ Dashboard</strong>
+        </div>
+        <nav class="top-actions" aria-label="Primary navigation">
+            <a class="nav-link" href="/">Course</a>
+            <a class="nav-link is-active" href="/rmmz" aria-current="page">RMMZ</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-workspace">
+        <section class="dashboard-heading">
+            <div>
+                <span class="eyebrow">Connected workspace</span>
+                <h1>RMMZ dashboard</h1>
+            </div>
+            <p id="completedModules">Completed modules: none</p>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="panel connection-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Connection</span>
+                        <h2>Server status</h2>
+                    </div>
+                    <span class="status-indicator" id="statusDot" aria-hidden="true"></span>
+                </div>
+                <p class="connection-status" id="status">Connecting...</p>
+
+                <label class="field-label" for="gameSelect">Connected games</label>
+                <select id="gameSelect">
+                    <option value="">All connected games</option>
+                </select>
+
+                <button class="secondary-button" type="button" onclick="refreshGames()">Refresh games</button>
+            </section>
+
+            <section class="panel commands-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">Actions</span>
+                        <h2>Game commands</h2>
+                    </div>
+                </div>
+                <button class="dashboard-button" type="button" onclick="sendCommand('SEND_PROGRESS', seeCompleted())">
+                    Send progress
+                </button>
+                <button class="secondary-button" type="button" onclick="sendCommand('SEND_ID')">
+                    Show client ID
+                </button>
+            </section>
+
+            <section class="panel log-panel">
+                <div class="panel-heading log-heading">
+                    <div>
+                        <span class="eyebrow">Diagnostics</span>
+                        <h2>Event log</h2>
+                    </div>
+                    <button class="reset-button" type="button" onclick="clearLog()">Clear</button>
+                </div>
+                <div id="log" class="event-log" aria-live="polite"></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const socket = io();
+
+        const statusEl = document.getElementById("status");
+        const statusDot = document.getElementById("statusDot");
+        const gameSelect = document.getElementById("gameSelect");
+        const logEl = document.getElementById("log");
+
+        function log(message) {
+            const line = document.createElement("div");
+            line.className = "log-entry";
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logEl.prepend(line);
+        }
+
+        function clearLog() {
+            logEl.innerHTML = "";
+        }
+
+        socket.on("connect", () => {
+            statusEl.textContent = "Connected to server";
+            statusEl.className = "connection-status is-connected";
+            statusDot.className = "status-indicator is-connected";
+            log("Dashboard connected");
+            refreshGames();
+        });
+
+        socket.on("disconnect", () => {
+            statusEl.textContent = "Disconnected";
+            statusEl.className = "connection-status is-disconnected";
+            statusDot.className = "status-indicator is-disconnected";
+            log("Server disconnected");
+        });
+
+        socket.on("gameList", (games) => {
+            updateGameList(games);
+        });
+
+        socket.on("commandError", (error) => {
+            log("ERROR: " + error);
+        });
+
+        function refreshGames() {
+            socket.emit("getGames");
+        }
+
+        function updateGameList(games) {
+            const previous = gameSelect.value;
+            gameSelect.innerHTML = '<option value="">All connected games</option>';
+
+            games.forEach(game => {
+                const option = document.createElement("option");
+                option.value = game.id;
+                option.textContent = game.name + " (" + game.id + ")";
+                gameSelect.appendChild(option);
+            });
+
+            if (previous) gameSelect.value = previous;
+            log("Game list updated: " + games.length + " game(s)");
+        }
+
+        function sendCommand(command, args = {}) {
+            const target = gameSelect.value || null;
+            socket.emit("gameCommand", { command, args, target });
+            log("Sent command: " + command);
+        }
+    </script>
+
+    <script>
+        function seeCompleted() {
+            const saved = JSON.parse(localStorage.getItem('codeLabCompletion') || '{}');
+            const completedIndexes = new Set(saved.completed || []);
+            const modules = {
+                'html101': [0, 1, 2, 3, 4],
+                'html102': [5, 6, 7],
+                'css101': [8, 9, 10, 11, 12, 13],
+                'css102': [14, 15, 16],
+                'js101': [17, 18, 19, 20, 21],
+                'js102': [22, 23, 24]
+            };
+
+            const completed = [];
+            for (const [moduleName, lessonIndexes] of Object.entries(modules)) {
+                if (lessonIndexes.every(index => completedIndexes.has(index))) completed.push(moduleName);
+            }
+
+            document.getElementById('completedModules').textContent = completed.length
+                ? `Completed modules: ${completed.join(', ')}`
+                : 'Completed modules: none';
+            return completed;
+        }
+
+        seeCompleted();
+    </script>
+</body>
+
+</html>

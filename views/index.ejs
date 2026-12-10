@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-
+ 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,17 +10,23 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/pa.css">
+    <link rel="stylesheet" href="/css/pa.css">
+    <link rel="stylesheet" href="/css/index.css">
     <title>
         <%= title %> | Novaris
     </title>
 </head>
-
+ 
 <body>
     <header class="topbar">
-        <a class="brand" href="/" aria-label="Novaris home"><img class="brand-mark" src="/logo.png"
+        <a class="brand" href="/" aria-label="Novaris home"><img class="brand-mark" src="/img/logo.png"
                 alt=""><span>Nova<span class="brand-accent">ris</span></span></a>
         <div class="course-context"><span class="context-label">Course</span><strong>Build a Website</strong></div>
+
+        <nav class="top-actions" aria-label="Primary navigation">
+            <a class="nav-link is-active" href="/" aria-current="page">Course</a>
+            <a class="nav-link" href="/rmmz">RMMZ</a>
+        </nav>
     </header>
     <main class="workspace">
         <aside class="lesson-panel">
@@ -86,7 +92,7 @@
             </div>
         </section>
     </main>
-    <script src="/pa.js"></script>
+    <script src="/js/pa.js"></script>
 </body>
-
+ 
 </html>

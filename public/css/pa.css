@@ -91,6 +91,10 @@ button {
     align-items: center
 }
 
+.top-actions {
+    gap: 8px;
+}
+
 .icon-button,
 .avatar {
     border: 1px solid var(--line);
@@ -684,28 +688,224 @@ code {
     font: 10px "JetBrains Mono", monospace
 }
 
-@media (max-width:850px) {
-    .workspace {
-        grid-template-columns: 220px 1fr
-    }
+.top-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+    align-items: center
+}
 
-    .console-panel {
-        grid-column: 1/-1;
-        border-top: 1px solid var(--line);
-        border-left: 0
-    }
+.top-actions {
+    gap: 8px;
+}
 
-    .instructions {
-        padding-bottom: 25px
-    }
+.nav-link {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: color .18s, background .18s, border-color .18s;
+}
 
-    .console-output {
-        min-height: 130px
-    }
+.nav-link:hover {
+    color: var(--ink);
+    border-color: var(--line);
+}
 
-    #previewFrame {
-        height: 480px
-    }
+.nav-link.is-active {
+    color: #071326;
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.dashboard-page {
+    min-height: 100%;
+    height: auto;
+    overflow: auto;
+}
+
+.dashboard-workspace {
+    min-height: calc(100vh - 66px);
+    padding: 42px 28px 48px;
+    background:
+        radial-gradient(circle at 80% 10%, rgba(68, 107, 145, .12), transparent 28%),
+        #061126;
+}
+
+.dashboard-heading {
+    max-width: 1180px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.dashboard-heading h1 {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1;
+    letter-spacing: -1.8px;
+}
+
+.dashboard-heading > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dashboard-grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(250px, .8fr) minmax(250px, .8fr) minmax(360px, 1.4fr);
+    gap: 16px;
+}
+
+.panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--panel);
+}
+
+.connection-panel,
+.commands-panel,
+.log-panel {
+    padding: 24px;
+}
+
+.panel-heading {
+    min-height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.panel-heading h2 {
+    margin: 7px 0 0;
+    font-size: 20px;
+    letter-spacing: -.5px;
+}
+
+.connection-status {
+    margin: 18px 0 24px;
+    color: var(--muted);
+    font: 12px "JetBrains Mono", monospace;
+}
+
+.connection-status.is-connected {
+    color: #a9ddb7;
+}
+
+.connection-status.is-disconnected {
+    color: #e6a2a2;
+}
+
+.status-indicator {
+    width: 9px;
+    height: 9px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #d1ab6f;
+    box-shadow: 0 0 12px rgba(209, 171, 111, .35);
+}
+
+.status-indicator.is-connected {
+    background: #78bd8c;
+    box-shadow: 0 0 12px rgba(120, 189, 140, .45);
+}
+
+.status-indicator.is-disconnected {
+    background: #c87373;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+#gameSelect {
+    width: 100%;
+    height: 42px;
+    margin-bottom: 12px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    outline: none;
+    color: var(--ink);
+    background: #08182d;
+    font: 12px "DM Sans", sans-serif;
+}
+
+#gameSelect:focus {
+    border-color: #7893aa;
+}
+
+.dashboard-button,
+.secondary-button {
+    width: 100%;
+    height: 44px;
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dashboard-button {
+    border-color: var(--accent);
+    color: #071326;
+    background: var(--accent);
+}
+
+.dashboard-button:hover {
+    background: #d7f0ff;
+}
+
+.secondary-button {
+    color: var(--ink);
+    background: transparent;
+}
+
+.secondary-button:hover {
+    border-color: #7893aa;
+    background: #102844;
+}
+
+.commands-panel .dashboard-button {
+    margin-top: 18px;
+}
+
+.log-heading {
+    margin-bottom: 14px;
+}
+
+.event-log {
+    height: 300px;
+    overflow-y: auto;
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: #071326;
+    scrollbar-color: #46617c transparent;
+    scrollbar-width: thin;
+}
+
+.log-entry {
+    padding: 8px 0;
+    border-bottom: 1px solid #172e46;
+    color: #aebcca;
+    font: 11px/1.5 "JetBrains Mono", monospace;
+}
+
+.log-entry:last-child {
+    border-bottom: 0;
 }
 
 @media (max-width:600px) {
@@ -767,5 +967,41 @@ code {
 
     #previewFrame {
         height: 400px
+    }
+
+    .dashboard-workspace {
+        min-height: calc(100vh - 58px);
+        padding: 28px 16px 32px;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .log-panel {
+        grid-column: auto;
+    }
+
+    .event-log {
+        height: 220px;
+    }
+
+    .topbar {
+        gap: 10px;
+    }
+
+    .top-actions {
+        margin-left: auto;
+    }
+
+    .nav-link {
+        height: 34px;
+        padding: 0 9px;
+        font-size: 11px;
     }
 }
