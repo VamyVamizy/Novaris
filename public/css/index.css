@@ -1,0 +1,64 @@
+.workspace {
+    height: calc(100vh - 66px);
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(210px, 22%) minmax(380px, 45%) 1fr;
+}
+
+.lesson-panel,
+.editor-panel,
+.console-panel {
+    min-height: 0;
+}
+
+.lesson-panel,
+.console-panel {
+    background: var(--panel);
+}
+
+.lesson-panel {
+    border-right: 1px solid var(--line);
+}
+
+.editor-panel {
+    display: flex;
+    flex-direction: column;
+    background: #071326;
+}
+
+.console-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow-y: auto;
+    border-left: 1px solid var(--line);
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 220px 1fr;
+    }
+
+    .console-panel {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .workspace {
+        display: block;
+        height: calc(100vh - 58px);
+    }
+
+    .lesson-panel {
+        border-right: 0;
+    }
+
+    .editor-panel {
+        min-height: 410px;
+        border-top: 1px solid var(--line);
+    }
+}
