@@ -7,6 +7,10 @@ const nextButton = document.querySelector('#nextButton');
 const clearButton = document.querySelector('#clearButton');
 const resetButton = document.querySelector('#resetButton');
 const previewFrame = document.querySelector('#previewFrame');
+const cssFileTab = document.querySelector('#cssFileTab');
+const htmlFileTab = document.querySelector('#htmlFileTab');
+const htmlViewer = document.querySelector('#htmlViewer');
+const editorWrap = document.querySelector('.editor-wrap');
 const progressText = document.querySelector('#progressText');
 const progressBar = document.querySelector('#progressBar');
 const moduleLabel = document.querySelector('#moduleLabel');
@@ -335,6 +339,51 @@ let currentIndex = requiredLessonIndexes.find(index => !completed[index]);
 if (currentIndex === undefined) currentIndex = requiredLessonIndexes.at(-1);
 let currentCode = '';
 
+function showProjectFile(showHtml) {
+        const showReadOnlyHtml = lessons[currentIndex].phase === 'CSS' && showHtml;
+        codeEditor.hidden = showReadOnlyHtml;
+        lineNumbers.hidden = showReadOnlyHtml;
+        htmlViewer.hidden = !showReadOnlyHtml;
+        resetButton.hidden = showReadOnlyHtml;
+        cssFileTab.classList.toggle('is-active', !showReadOnlyHtml);
+        htmlFileTab.classList.toggle('is-active', showReadOnlyHtml);
+        cssFileTab.setAttribute('aria-selected', String(!showReadOnlyHtml));
+        htmlFileTab.setAttribute('aria-selected', String(showReadOnlyHtml));
+        editorWrap.classList.toggle('is-readonly-view', showReadOnlyHtml);
+        languageLabel.textContent = showReadOnlyHtml ? 'HTML · READ ONLY' : lessons[currentIndex].phase;
+        if (showReadOnlyHtml) updateHtmlViewer();
+}
+
+function getCssPreviewMarkup() {
+        return `<main>
+    <h1 id="planet-title">Solar System</h1>
+    <article class="museum-label">Museum exhibit</article>
+    <div class="photo-strip">
+        <div class="photo">Mountain photo</div>
+        <div class="photo">Lake photo</div>
+    </div>
+    <article class="recipe-card">
+        <h2>Recipe details</h2>
+        <p>Fresh ingredients, simple steps.</p>
+    </article>
+    <article class="moon-card">Europa</article>
+    <article class="moon-card">Titan</article>
+</main>`;
+}
+
+function updateHtmlViewer() {
+        htmlViewer.textContent = `<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>CSS lesson preview</title>
+</head>
+<body>
+${getCssPreviewMarkup().split('\n').map(line => `  ${line}`).join('\n')}
+</body>
+</html>`;
+}
+
 function updateLineNumbers() {
     lineNumbers.innerHTML = codeEditor.value.split('\n').map((_, index) => index + 1).join('<br>');
 }
@@ -360,6 +409,9 @@ function renderLesson() {
     const lesson = lessons[currentIndex];
     currentCode = lesson.code;
     codeEditor.value = currentCode;
+    htmlFileTab.hidden = lesson.phase !== 'CSS';
+    cssFileTab.classList.toggle('single-file-tab', lesson.phase !== 'CSS');
+    showProjectFile(false);
     const moduleNumber = moduleNames.indexOf(lesson.module) + 1;
     moduleLabel.textContent = `Module ${String(moduleNumber).padStart(2, '0')} / ${String(moduleNames.length).padStart(2, '0')}`;
     fileName.textContent = lesson.file;
@@ -414,7 +466,8 @@ function renderPreview() {
     if (lesson.phase === 'HTML') {
         previewFrame.srcdoc = `${code}<style>html,body{overflow:hidden}</style>`;
     } else if (lesson.phase === 'CSS') {
-        previewFrame.srcdoc = `${previewStyle}<style>${code}</style><main><h1 id="planet-title">Solar System</h1><article class="museum-label">Museum exhibit</article><div class="photo-strip"><div class="photo">Mountain photo</div><div class="photo">Lake photo</div></div><article class="recipe-card"><h2>Recipe details</h2><p>Fresh ingredients, simple steps.</p></article><article class="moon-card">Europa</article><article class="moon-card">Titan</article></main>`;
+        previewFrame.srcdoc = `${previewStyle}<style>${code}</style>${getCssPreviewMarkup()}`;
+        updateHtmlViewer();
     } else {
         const previewContent = lesson.id === 'js-render-list'
             ? '<h1>Topic list</h1><ul id="topicList"></ul>'
@@ -543,5 +596,7 @@ runButton.addEventListener('click', runCode);
 nextButton.addEventListener('click', () => selectLesson(nextLesson(currentIndex)));
 clearButton.addEventListener('click', clearOutput);
 resetButton.addEventListener('click', () => { codeEditor.value = currentCode; updateLineNumbers(); renderPreview(); clearOutput(); });
+cssFileTab.addEventListener('click', () => showProjectFile(false));
+htmlFileTab.addEventListener('click', () => showProjectFile(true));
 
 renderLesson();

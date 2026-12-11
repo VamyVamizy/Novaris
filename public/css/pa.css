@@ -336,15 +336,43 @@ button {
     justify-content: space-between
 }
 
+.file-tabs {
+    align-self: stretch;
+    display: flex;
+    gap: 4px
+}
+
 .file-tab {
     align-self: stretch;
     display: flex;
     align-items: center;
     gap: 9px;
+    padding: 0 12px;
+    border: 0;
     border-bottom: 2px solid var(--accent);
     color: var(--ink);
+    background: transparent;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px
+    font-size: 12px;
+    white-space: nowrap
+}
+
+.file-tab:not(.is-active) {
+    color: var(--muted);
+    border-bottom-color: transparent
+}
+
+.file-tab:hover:not(.is-active) {
+    color: var(--ink);
+    background: #0c2038
+}
+
+.file-tab[hidden] {
+    display: none
+}
+
+.file-tab.single-file-tab {
+    padding-left: 0
 }
 
 .file-dot {
@@ -968,40 +996,42 @@ code {
     #previewFrame {
         height: 400px
     }
+}
 
-    .dashboard-workspace {
-        min-height: calc(100vh - 58px);
-        padding: 28px 16px 32px;
-    }
+.html-file-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #79b8a1
+}
 
-    .dashboard-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
+.readonly-badge {
+    padding: 3px 5px;
+    border: 1px solid #38516a;
+    border-radius: 3px;
+    color: #9fb6c9;
+    font: 8px "DM Sans", sans-serif;
+    letter-spacing: .5px
+}
 
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
+#codeEditor[hidden],
+.line-numbers[hidden],
+.html-viewer[hidden] {
+    display: none
+}
 
-    .log-panel {
-        grid-column: auto;
-    }
+.editor-wrap.is-readonly-view {
+    padding: 28px 24px 24px
+}
 
-    .event-log {
-        height: 220px;
-    }
-
-    .topbar {
-        gap: 10px;
-    }
-
-    .top-actions {
-        margin-left: auto;
-    }
-
-    .nav-link {
-        height: 34px;
-        padding: 0 9px;
-        font-size: 11px;
-    }
+.html-viewer {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    outline: 0;
+    color: #b7c9d8;
+    font: 13px/1.8 "JetBrains Mono", monospace;
+    white-space: pre;
+    overflow: auto;
+    user-select: text
 }
