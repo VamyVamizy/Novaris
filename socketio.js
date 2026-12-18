@@ -1,4 +1,4 @@
-function addsocket(http, Server, app, port) {
+function addsocket(http, Server, app, port, sessionMiddleware) {
     const server = http.createServer(app);
 
     const io = new Server(server, {
@@ -7,6 +7,10 @@ function addsocket(http, Server, app, port) {
         }
     });
 
+    if (sessionMiddleware) {
+        io.engine.use(sessionMiddleware);
+    }
+
     const games = new Map();
     const ALLOWED_COMMANDS = new Set([
         'SEND_PROGRESS',
@@ -14,6 +18,15 @@ function addsocket(http, Server, app, port) {
     ]);
 
     io.on('connection', socket => {
+        const hasFormbarSession = Boolean(
+            socket.request?.session?.formbarToken
+            && socket.request.session.formbarUser
+        );
+
+        if (hasFormbarSession) {
+            socket.data.type = 'dashboard';
+        }
+
         socket.on('registerGame', data => {
             const name =
                 typeof data?.name === 'string'
@@ -38,7 +51,8 @@ function addsocket(http, Server, app, port) {
         });
 
         socket.on('gameCommand', data => {
-            if (socket.data.type === 'game') {
+            if (socket.data.type === 'game' || socket.data.type !== 'dashboard') {
+                socket.emit('commandError', 'Login required');
                 return;
             }
 
@@ -63,6 +77,11 @@ function addsocket(http, Server, app, port) {
         });
 
         socket.on('getGames', () => {
+            if (socket.data.type !== 'dashboard') {
+                socket.emit('commandError', 'Login required');
+                return;
+            }
+
             socket.emit('gameList', getGameList());
         });
 
@@ -82,5 +101,17 @@ function addsocket(http, Server, app, port) {
     server.listen(port, '0.0.0.0', () => {
         console.log(`Server is running on port ${port}`);
     });
+
+    server.on('error', error => {
+        if (error.code === 'EADDRINUSE') {
+            console.error(`Port ${port} is already in use. Stop the existing Novaris server, then run node app.js again.`);
+            process.exitCode = 1;
+            return;
+        }
+
+        console.error(error);
+        process.exitCode = 1;
+    });
 }
-export { addsocket }
+
+export { addsocket };
