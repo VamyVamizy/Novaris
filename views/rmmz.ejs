@@ -29,6 +29,8 @@
         <nav class="top-actions" aria-label="Primary navigation">
             <a class="nav-link" href="/">Course</a>
             <a class="nav-link is-active" href="/rmmz" aria-current="page">RMMZ dashboard</a>
+            <span class="account-name"><%= displayName %></span>
+            <a class="nav-link logout-link" href="/logout">Logout</a>
         </nav>
     </header>
 
@@ -68,7 +70,7 @@
                         <h2>Game commands</h2>
                     </div>
                 </div>
-                <button class="dashboard-button" type="button" onclick="sendCommand('SEND_PROGRESS', seeCompleted())">
+                <button class="dashboard-button" type="button" onclick="sendServerProgress()">
                     Send progress
                 </button>
                 <button class="secondary-button" type="button" onclick="sendCommand('SEND_ID')">
@@ -155,12 +157,29 @@
             socket.emit("gameCommand", { command, args, target });
             log("Sent command: " + command);
         }
+
+        async function sendServerProgress() {
+            const completed = await seeCompleted();
+            sendCommand('SEND_PROGRESS', completed);
+        }
+
+        seeCompleted();
     </script>
 
     <script>
-        function seeCompleted() {
-            const saved = JSON.parse(localStorage.getItem('codeLabCompletion') || '{}');
-            const completedIndexes = new Set(saved.completed || []);
+        async function seeCompleted() {
+            let completedLessons = [];
+
+            try {
+                const response = await fetch('/api/progress', { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error(`Progress load failed (${response.status})`);
+                const saved = await response.json();
+                completedLessons = Array.isArray(saved.completed) ? saved.completed : [];
+            } catch (error) {
+                log('Could not load account progress: ' + error.message);
+            }
+
+            const completedIndexes = new Set(completedLessons);
             const modules = {
                 'html101': [0, 1, 2, 3, 4],
                 'html102': [5, 6, 7],

@@ -936,6 +936,20 @@ code {
     border-bottom: 0;
 }
 
+.account-name {
+    max-width: 180px;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-link {
+    border-color: var(--line);
+}
+
 @media (max-width:600px) {
     .topbar {
         height: 58px;

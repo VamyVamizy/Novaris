@@ -325,20 +325,61 @@ const nextLesson = index => {
     return index + 1 < lessons.length ? index + 1 : -1;
 };
 const curriculumVersion = 'website-builder-v5';
-const savedState = JSON.parse(localStorage.getItem('codeLabCompletion') || '{}');
-const savedCompletion = savedState.version === curriculumVersion
-    ? savedState.completed
-    : savedState.version === 'website-builder-v4' && Array.isArray(savedState.completed)
-        ? savedState.completed
-    : savedState.version === 'website-builder-v3' && Array.isArray(savedState.completed)
-        ? savedState.completed.map(index => index < 5 ? index : index < 10 ? index + 3 : index + 6)
-        : savedState.version === 'website-builder-v2' && Array.isArray(savedState.completed)
-            ? savedState.completed.filter(index => index !== 14).map(index => index < 5 ? index : index < 10 ? index + 3 : index + 6)
-            : [];
-let completed = lessons.map((_, index) => savedCompletion.includes(index));
-let currentIndex = requiredLessonIndexes.find(index => !completed[index]);
-if (currentIndex === undefined) currentIndex = requiredLessonIndexes.at(-1);
+
+function normalizeSavedProgress(savedState) {
+    if (!savedState || !Array.isArray(savedState.completed)) return [];
+
+    if (savedState.version === curriculumVersion) return savedState.completed;
+    if (savedState.version === 'website-builder-v4') return savedState.completed;
+
+    if (savedState.version === 'website-builder-v3') {
+        return savedState.completed.map(index => index < 5 ? index : index < 10 ? index + 3 : index + 6);
+    }
+
+    if (savedState.version === 'website-builder-v2') {
+        return savedState.completed.filter(index => index !== 14)
+            .map(index => index < 5 ? index : index < 10 ? index + 3 : index + 6);
+    }
+
+    return [];
+}
+
+let completed = lessons.map(() => false);
+let currentIndex = requiredLessonIndexes[0];
 let currentCode = '';
+
+async function loadAccountProgress() {
+    try {
+        const response = await fetch('/api/progress', { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`Progress load failed (${response.status})`);
+
+        const accountState = await response.json();
+        let savedCompletion = normalizeSavedProgress(accountState);
+
+        if (savedCompletion.length === 0) {
+            let localState = {};
+            try {
+                localState = JSON.parse(localStorage.getItem('codeLabCompletion') || '{}');
+            } catch {
+                localState = {};
+            }
+
+            savedCompletion = normalizeSavedProgress(localState);
+            if (savedCompletion.length > 0) {
+                await saveProgress();
+            }
+        }
+
+        completed = lessons.map((_, index) => savedCompletion.includes(index));
+    } catch (error) {
+        console.warn(error);
+        completed = lessons.map(() => false);
+    }
+
+    currentIndex = requiredLessonIndexes.find(index => !completed[index]);
+    if (currentIndex === undefined) currentIndex = requiredLessonIndexes.at(-1);
+    renderLesson();
+}
 
 function showProjectFile(showHtml) {
         const showReadOnlyHtml = lessons[currentIndex].phase === 'CSS' && showHtml;
@@ -389,8 +430,26 @@ function updateLineNumbers() {
     lineNumbers.innerHTML = codeEditor.value.split('\n').map((_, index) => index + 1).join('<br>');
 }
 
-function saveProgress() {
-    localStorage.setItem('codeLabCompletion', JSON.stringify({ version: curriculumVersion, completed: completed.map((isDone, index) => isDone ? index : null).filter(index => index !== null) }));
+async function saveProgress() {
+    const completedIndexes = completed
+        .map((isDone, index) => isDone ? index : null)
+        .filter(index => index !== null);
+    const state = { version: curriculumVersion, completed: completedIndexes };
+
+    localStorage.setItem('codeLabCompletion', JSON.stringify(state));
+
+    try {
+        await fetch('/api/progress', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json'
+            },
+            body: JSON.stringify(state)
+        });
+    } catch (error) {
+        console.warn('Could not save progress to the account.', error);
+    }
 }
 
 function renderNavigation() {
@@ -597,14 +656,21 @@ runButton.addEventListener('click', runCode);
 nextButton.addEventListener('click', () => selectLesson(nextLesson(currentIndex)));
 clearButton.addEventListener('click', clearOutput);
 resetButton.addEventListener('click', () => { codeEditor.value = currentCode; updateLineNumbers(); renderPreview(); clearOutput(); });
-progressResetButton.addEventListener('click', () => {
+progressResetButton.addEventListener('click', async () => {
     if (!window.confirm('Reset all course progress? This cannot be undone.')) return;
     completed = lessons.map(() => false);
-    saveProgress();
+    localStorage.removeItem('codeLabCompletion');
+
+    try {
+        await fetch('/api/progress', { method: 'DELETE' });
+    } catch (error) {
+        console.warn('Could not reset account progress.', error);
+    }
+
     currentIndex = requiredLessonIndexes[0];
     renderLesson();
 });
 cssFileTab.addEventListener('click', () => showProjectFile(false));
 htmlFileTab.addEventListener('click', () => showProjectFile(true));
 
-renderLesson();
+loadAccountProgress();
