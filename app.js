@@ -194,8 +194,8 @@ const rmmzProjectDirectory = join(projectDirectory, 'rmmz', 'distribution', 'Pro
 app.use('/rmmzgame', requireFormbarLogin, express.static(rmmzProjectDirectory));
 app.use('/rmmz/distribution/Project1', requireFormbarLogin, express.static(rmmzProjectDirectory));
 
-app.get('/rmmzgame', requireFormbarLogin, (request, response) => {
-    response.sendFile(join(rmmzProjectDirectory, 'index.html'));
+app.get('/rmmzgame', (request, response) => {
+    response.sendFile('./rmmz/distribution/Project1/index.html')
 });
 
 app.use(express.static(join(projectDirectory, 'public')));
